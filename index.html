@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unified Civilizational + Triadic UI</title>
+<style>
+  :root{
+    --bg:#0b0f15; --panel:#0f1624; --card:#0e1522; --ink:#e7eef8; --muted:#9fb0c8; --grid:#1f2c40;
+    --accent:#61dafb; --good:#7ee787; --warn:#fbbf24; --bad:#ef4444; --hl:#a78bfa; --cyan:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#0b0f15,#0d1117);color:var(--ink);
+    font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+  header{position:sticky;top:0;z-index:12;background:rgba(13,17,23,.85);backdrop-filter:blur(6px);border-bottom:1px solid #1f2937}
+  header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 16px}
+  .brand{font-weight:800;letter-spacing:.2px}
+  .tag{font-size:12px;color:var(--muted)}
+  main{display:grid;grid-template-columns:320px 1fr;gap:16px;max-width:1280px;margin:18px auto;padding:0 16px}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid #1f2a3a;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);overflow:hidden}
+  .card h3{margin:0;padding:12px 14px;border-bottom:1px solid #1f2a3a;background:linear-gradient(180deg,#111827,#0f1624)}
+  .pane{padding:12px 14px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px}
+  .select, .input{width:100%;padding:8px 10px;background:#0b1220;border:1px solid #1f2a3a;color:var(--ink);border-radius:10px}
+  .btnbar{display:flex;gap:8px}
+  .btn{padding:6px 10px;border:1px solid #223047;background:#0b1220;border-radius:8px;color:var(--ink);cursor:pointer}
+  .btn:active{transform:translateY(1px)}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid #223047;background:#0b1220}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .list{max-height:520px;overflow:auto}
+  .row{display:grid;grid-template-columns:1fr 62px 62px 62px 62px 62px;gap:8px;align-items:center;padding:10px;border-bottom:1px dashed #1e2a3a;cursor:pointer}
+  .row:hover{background:#0b1220}
+  .hdr{position:sticky;top:0;background:#0f1624;border-bottom:1px solid #1f2a3a;font-weight:700}
+  .badge{font-size:11px;color:var(--muted)}
+  .viz{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+  @media (max-width:1180px){.viz{grid-template-columns:1fr}}
+  canvas{width:100%;height:auto;background:radial-gradient(600px 400px at 50% 10%, #101827, #0d1117);border-radius:14px;border:1px solid #1f2a3a}
+  .foot{padding:10px 14px;color:var(--muted);font-size:12px;border-top:1px solid #1f2a3a;background:#0b1220}
+  .grid2{display:grid;grid-template-columns:1fr;gap:16px}
+  .stack{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:980px){.stack{grid-template-columns:1fr}}
+  .toggle{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;background:#0b1220;border:1px solid #1f2a3a;border-radius:999px;cursor:pointer}
+  .toggle input{accent-color:var(--hl)}
+  /* --- Mnality embed styles --- */
+  .mn-wrap{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:center}
+  @media (max-width:880px){.mn-wrap{grid-template-columns:1fr}}
+  .mn-symbol{position:relative;width:300px;height:400px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;transform:rotate(180deg);margin:auto;background:linear-gradient(180deg,#0d1117,#0b111a);border:1px solid #1f2a3a;border-radius:12px}
+  .mn-input{position:absolute;bottom:0;width:6px;height:150px;background:#6ef;z-index:2;border-radius:3px}
+  .mn-output{position:absolute;width:4px;height:100px;background:#89a;transform-origin:top center;transition:background .3s, box-shadow .3s;border-radius:50%}
+  .mn-lit{background:#6ef!important;box-shadow:0 0 10px #6ef}
+  .mn-controls{text-align:center}
+  .mn-controls input[type=range], .mn-controls input[type=number]{width:300px;margin-top:10px;background:#0b1220;border:1px solid #1f2a3a;color:var(--ink);border-radius:8px;padding:6px}
+  .mn-btn{margin-top:10px;padding:8px 12px;font-size:14px;background:#0b1220;color:var(--ink);border:1px solid #223047;border-radius:8px;cursor:pointer}
+  .mn-btn:hover{background:#0f1624}
+  .mn-foot{margin-top:8px;font-size:12px;color:var(--muted);position:relative;min-height:32px}
+  .mn-flash{position:absolute;left:50%;transform:translateX(-50%);font-size:26px;opacity:0;pointer-events:none;color:#6ef}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <div class="brand">Unified Mockup: Triadic Divide × Dominance vs Advancement</div>
+        <div class="tag">Tie the barycentric triad (Tech Superiority • Primordial Ancestry • Intent Anticipatory) to measurable civilizational indices</div>
+      </div>
+      <div class="btnbar">
+        <label class="toggle" title="Toggle suppression overlay">
+          <input id="suppressionToggle" type="checkbox" />
+          <span>Suppression Overlay</span>
+        </label>
+        <label class="toggle" title="Lock triad center">
+          <input id="lockTriad" type="checkbox" />
+          <span>Lock Triad</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left: Catalog -->
+    <section class="card">
+      <h3>Polities & Lineages</h3>
+      <div class="pane">
+        <div class="controls">
+          <select id="sort" class="select">
+            <option value="adv">Sort by Advancement Index</option>
+            <option value="dom">Sort by Dominance Index</option>
+            <option value="sust">Sort by Sustainability</option>
+            <option value="eth">Sort by Ethical Depth</option>
+            <option value="res">Sort by Resilience</option>
+            <option value="tech">Sort by Tech</option>
+            <option value="spread">Sort by Spread</option>
+            <option value="supp">Sort by Suppression</option>
+          </select>
+          <div class="btnbar">
+            <button class="btn" id="shuffleBtn">Shuffle</button>
+            <button class="btn" id="resetBtn">Reset</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="pill"><span class="dot" style="background:var(--accent)"></span> Tech</span>
+          <span class="pill"><span class="dot" style="background:var(--good)"></span> Sustainability</span>
+          <span class="pill"><span class="dot" style="background:var(--hl)"></span> Ethics</span>
+          <span class="pill"><span class="dot" style="background:var(--cyan)"></span> Resilience</span>
+          <span class="pill"><span class="dot" style="background:var(--warn)"></span> Spread</span>
+          <span class="pill"><span class="dot" style="background:var(--bad)"></span> Suppression</span>
+        </div>
+      </div>
+      <div class="list" id="list">
+        <div class="row hdr"><div>Name</div><div>Tech</div><div>Sust</div><div>Eth</div><div>Res</div><div>Spread</div></div>
+      </div>
+      <div class="foot">Click to focus • Double‑click to pin • Triad updates to the focused profile</div>
+    </section>
+
+    <!-- Right: Visuals (stacked) -->
+    <section class="grid2">
+      <div class="card">
+        <h3>Triadic Divide (Barycentric Interaction)</h3>
+        <div class="pane stack">
+          <canvas id="triadic" width="560" height="420"></canvas>
+          <div>
+            <div id="triadReadout" style="margin-bottom:10px;color:var(--muted)">Hover or drag the center. Click a vertex to activate it.</div>
+            <canvas id="radar" width="560" height="420"></canvas>
+            <div class="foot">Left: Triad (Tech Superiority • Primordial Ancestry • Intent Anticipatory). Right: 6‑axis radar including Spread & Suppression.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Indices Compare</h3>
+        <div class="pane">
+          <canvas id="bars" width="1120" height="220"></canvas>
+          <div class="foot">Advancement = mean(Sustainability, Ethics, Resilience). Dominance = mean(Tech, Spread, Suppression).</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Narrative Readout</h3>
+        <div class="pane" id="readout">Select a polity to see an interpretive summary contrasting dominance and advancement, and how that maps into the triad (T/P/I).</div>
+      </div>
+          <div class="card">
+        <h3>Simulon Mnality • Strand Control</h3>
+        <div class="pane mn-wrap">
+          <div>
+            <div id="mn-symbol" class="mn-symbol" title="Click to toggle symbol">
+              <div class="mn-input"></div>
+            </div>
+          </div>
+          <div class="mn-controls">
+            <div>Output Dimensionality: <span id="mn-count">3</span></div>
+            <input type="range" id="mn-range" min="2" max="256" value="3" />
+            <br/>
+            <input type="number" id="mn-number" min="2" max="256" value="3" />
+            <br/>
+            <button class="mn-btn" id="mn-light">Light Up Random Strand</button>
+            <div style="margin-top:10px"></div>
+            <label class="toggle" title="Couple strands to metrics & triad" style="display:inline-flex;align-items:center;gap:8px;">
+              <input id="mn-couple" type="checkbox" checked />
+              <span>Couple to Triad & Metrics</span>
+            </label>
+            <div style="margin-top:8px">Strand Influence <span id="mn-influence-val">0.50</span></div>
+            <input type="range" id="mn-influence" min="0" max="1" step="0.01" value="0.5" />
+            <div class="mn-foot">
+              <span id="mn-copy">&copy; Hrishi Mukherjee Horizons 2028</span>
+              <div id="mn-flash" class="mn-flash">2028</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+// --- Sample Data ---
+const seedData = [
+  { id: 'Atriad Federation', tech: 86, sustainability: 52, ethics: 61, resilience: 58, spread: 80, suppression: 65,
+    note: 'Exports high technology; externalizes ecological costs; bureaucratic pacification abroad.' },
+  { id: 'Koru Ancestral Network', tech: 48, sustainability: 88, ethics: 84, resilience: 79, spread: 34, suppression: 18,
+    note: 'Bioregional stewardship model; low imperial footprint; deep restorative ethics.' },
+  { id: 'Maris Compact', tech: 73, sustainability: 67, ethics: 62, resilience: 71, spread: 55, suppression: 42,
+    note: 'Maritime trade league balancing tech pragmatism with social compacts.' },
+  { id: 'Solon Directorate', tech: 92, sustainability: 41, ethics: 38, resilience: 49, spread: 90, suppression: 77,
+    note: 'Security-through-dominance doctrine; cultural homogenization programs.' },
+  { id: 'Uru Mountain Collectives', tech: 39, sustainability: 91, ethics: 86, resilience: 88, spread: 22, suppression: 10,
+    note: 'Fractal localism; redundant lifeways; minimal extractivism.' },
+  { id: 'Zenne Technate', tech: 81, sustainability: 58, ethics: 55, resilience: 62, spread: 68, suppression: 50,
+    note: 'Optimization ethos; contested labor relations; mid‑range sustainability.' }
+];
+
+let data = JSON.parse(JSON.stringify(seedData));
+let selected = data[0].id;
+let pinned = null;
+
+// --- Elements ---
+const listEl = document.getElementById('list');
+const triad = document.getElementById('triadic');
+const tctx = triad.getContext('2d');
+const radar = document.getElementById('radar');
+const rctx = radar.getContext('2d');
+const bars = document.getElementById('bars');
+const bctx = bars.getContext('2d');
+const readout = document.getElementById('readout');
+const triadReadout = document.getElementById('triadReadout');
+const sortSel = document.getElementById('sort');
+const suppressionToggle = document.getElementById('suppressionToggle');
+const lockTriad = document.getElementById('lockTriad');
+
+// --- Triad Geometry ---
+const T = { x: triad.width*0.5, y: 42, label: 'Technological Superiority', color: '#09adff'};
+const P = { x: 64, y: triad.height-36, label: 'Primordial Ancestry', color: '#35a34a'};
+const I = { x: triad.width-64, y: triad.height-36, label: 'Intent Anticipatory', color: '#b48efc'};
+let C = { x: triad.width*0.5, y: triad.height*0.5, r: 16, drag:false };
+let activeNode = null; // 'T' | 'P' | 'I'
+
+// --- Init ---
+drawList();
+renderAll();
+
+// --- UI Wiring ---
+sortSel.addEventListener('change', ()=>{ sortData(); drawList(); });
+document.getElementById('shuffleBtn').addEventListener('click', ()=>{ data.sort(()=>Math.random()-0.5); drawList(); });
+document.getElementById('resetBtn').addEventListener('click', ()=>{ data = JSON.parse(JSON.stringify(seedData)); drawList(); renderAll(); });
+suppressionToggle.addEventListener('change', renderAll);
+
+// --- List ---
+function sortData(){
+  const key = sortSel.value;
+  const m = {
+    adv: (o)=> (o.sustainability + o.ethics + o.resilience)/3,
+    dom: (o)=> (o.tech + o.spread + o.suppression)/3,
+    sust: (o)=> o.sustainability,
+    eth: (o)=> o.ethics,
+    res: (o)=> o.resilience,
+    tech: (o)=> o.tech,
+    spread: (o)=> o.spread,
+    supp: (o)=> o.suppression,
+  }[key];
+  data.sort((a,b)=> m(b)-m(a));
+}
+
+function drawList(){
+  listEl.querySelectorAll('.row.item').forEach(n=>n.remove());
+  for(const o of data){
+    const row = document.createElement('div');
+    row.className = 'row item';
+    row.innerHTML = `
+      <div>
+        <div>${o.id}</div>
+        <div class="badge">Adv ${avg(o.sustainability,o.ethics,o.resilience)} • Dom ${avg(o.tech,o.spread,o.suppression)}</div>
+      </div>
+      <div>${o.tech}</div>
+      <div>${o.sustainability}</div>
+      <div>${o.ethics}</div>
+      <div>${o.resilience}</div>
+      <div>${o.spread}</div>`;
+    row.addEventListener('click', ()=>{ selected = o.id; renderAll(); });
+    row.addEventListener('dblclick', ()=>{ pinned = (pinned && pinned.id===o.id) ? null : o; renderAll(); });
+    listEl.appendChild(row);
+  }
+}
+
+function renderAll(){
+  const base = data.find(d=>d.id===selected) || data[0];
+  const scenario = scenarioFromStrands(base);
+  drawTriad(scenario); // auto-centers based on (possibly blended) weights
+  drawRadar(scenario, pinned, suppressionToggle.checked);
+  drawBars(scenario, pinned);
+  writeReadout(scenario, pinned, suppressionToggle.checked);
+}
+
+// --- Triad Drawing + Mapping ---
+function drawTriad(o){
+  tctx.clearRect(0,0,triad.width,triad.height);
+  // triangle base
+  tctx.beginPath(); tctx.moveTo(T.x,T.y); tctx.lineTo(P.x,P.y); tctx.lineTo(I.x,I.y); tctx.closePath();
+  tctx.fillStyle = 'rgba(80,120,200,0.10)'; tctx.fill();
+  tctx.lineWidth=1.2; tctx.strokeStyle = '#233247'; tctx.stroke();
+  tctx.strokeStyle='#2b3a52'; tctx.setLineDash([4,6]);
+  tctx.beginPath(); tctx.moveTo(T.x,T.y); tctx.lineTo(P.x,P.y); tctx.moveTo(P.x,P.y); tctx.lineTo(I.x,I.y); tctx.moveTo(I.x,I.y); tctx.lineTo(T.x,T.y); tctx.stroke(); tctx.setLineDash([]);
+  drawVertex(T); drawVertex(P); drawVertex(I);
+
+  if(!lockTriad.checked){
+    const w = blendedTriadWeights(o);
+    const pos = barycentricToXY(w.t,w.p,w.i);
+    if(!C.drag){ C.x = pos.x; C.y = pos.y; }
+  }
+  [T,P,I].forEach(v=>{ tctx.beginPath(); tctx.moveTo(C.x,C.y); tctx.lineTo(v.x,v.y); tctx.strokeStyle=v.color; tctx.lineWidth=2; tctx.stroke(); });
+  tctx.beginPath(); tctx.arc(C.x,C.y,C.r,0,Math.PI*2); tctx.fillStyle='#222'; tctx.fill(); tctx.strokeStyle='#bbb'; tctx.stroke();
+  tctx.fillStyle='#e6eef8'; tctx.font='12px system-ui'; tctx.textAlign='center'; tctx.fillText('Balance', C.x, C.y+4);
+
+  const wts = blendedTriadWeights(o); const pct = (x)=>Math.round(x*100);
+  triadReadout.innerHTML = `T: <b>${pct(wts.t)}%</b> • P: <b>${pct(wts.p)}%</b> • I: <b>${pct(wts.i)}%</b>`;
+}
+
+function drawVertex(v){
+  tctx.beginPath(); tctx.arc(v.x,v.y,24,0,Math.PI*2); tctx.fillStyle=v.color; tctx.fill();
+  tctx.lineWidth=2; tctx.strokeStyle='#fff'; tctx.stroke();
+  tctx.fillStyle='#fff'; tctx.font='12px system-ui'; tctx.textAlign='center';
+  tctx.fillText(v.label, v.x, v.y-30);
+}
+
+// map current object o to triad weights (sum=1)
+function triadWeightsFor(o){
+  let t = o.tech;
+  let p = (o.sustainability + o.resilience)/2;
+  let i = o.ethics;
+  const s = t+p+i || 1; t/=s; p/=s; i/=s; return {t,p,i};
+}
+
+function blendedTriadWeights(base){
+  const w0 = triadWeightsFor(base);
+  if(!(window.mnality && window.mnality.isCoupled())) return w0;
+  const bias = window.mnality.getBias();
+  const k = window.mnality.influence();
+  return { t: (1-k)*w0.t + k*bias.t, p: (1-k)*w0.p + k*bias.p, i: (1-k)*w0.i + k*bias.i };
+}
+
+function scenarioFromStrands(base){
+  // Blend base metrics toward strand-driven scenario
+  if(!(window.mnality && window.mnality.isCoupled())) return base;
+  const k = window.mnality.influence();
+  const bias = window.mnality.getBias();
+  // produce a shallow copy we can mutate for visualization only
+  const o = {...base};
+  // Map bias -> metric deltas (bounded)
+  // Scale deltas by influence and by lit fraction
+  const litFrac = Math.min(1, (bias.lit||0) / Math.max(1,bias.total));
+  const scale = 20 * k * (0.5 + 0.5*litFrac); // up to ~20 points when fully lit & k=1
+  const clamp = (v)=> Math.max(0, Math.min(100, v));
+
+  o.tech = clamp(o.tech + scale*bias.t - 6*k*bias.p);
+  o.sustainability = clamp(o.sustainability + scale*bias.p - 4*k*bias.t);
+  o.resilience = clamp(o.resilience + (scale*0.9)*bias.p);
+  o.ethics = clamp(o.ethics + (scale*0.8)*bias.i);
+  o.spread = clamp(o.spread + (scale*0.6)*(0.5*bias.t + 0.5*bias.i));
+  o.suppression = clamp(o.suppression + (scale*0.4)*bias.t - (scale*0.3)*bias.p);
+  return o;
+};
+
+function barycentricToXY(t,p,i){
+  // weighted sum of vertex coords
+  const x = t*T.x + p*P.x + i*I.x;
+  const y = t*T.y + p*P.y + i*I.y;
+  return {x,y};
+}
+
+// --- Triad Interaction ---
+triad.addEventListener('mousedown', (e)=>{
+  const {x,y} = localXY(e);
+  // center drag?
+  if(dist(x,y,C.x,C.y) < C.r+4){ C.drag = true; return; }
+  // vertex click selects/activates
+  if(dist(x,y,T.x,T.y) < 24){ activeNode='T'; flash(T); return; }
+  if(dist(x,y,P.x,P.y) < 24){ activeNode='P'; flash(P); return; }
+  if(dist(x,y,I.x,I.y) < 24){ activeNode='I'; flash(I); return; }
+});
+triad.addEventListener('mouseup', ()=>{ C.drag=false; });
+triad.addEventListener('mousemove', (e)=>{
+  if(!C.drag) return; const {x,y} = localXY(e); C.x=x; C.y=y; drawTriad(data.find(d=>d.id===selected)); });
+
+function flash(v){
+  // brief highlight ring
+  tctx.save(); tctx.beginPath(); tctx.arc(v.x,v.y,30,0,Math.PI*2); tctx.strokeStyle='#fff'; tctx.lineWidth=3; tctx.stroke(); tctx.restore();
+  setTimeout(()=> drawTriad(data.find(d=>d.id===selected)), 120);
+}
+
+function localXY(e){ const r = triad.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+function dist(x1,y1,x2,y2){ const dx=x1-x2, dy=y1-y2; return Math.hypot(dx,dy); }
+
+// --- Radar ---
+function drawRadar(a, pin=null, showSuppression=false){
+  const W = radar.width, H = radar.height; const cx=W/2, cy=H/2; const R = Math.min(W,H)*0.40;
+  rctx.clearRect(0,0,W,H);
+  const axes = [
+    {k:'tech', label:'Tech', color:getCSS('--accent')},
+    {k:'sustainability', label:'Sustain', color:getCSS('--good')},
+    {k:'ethics', label:'Ethics', color:getCSS('--hl')},
+    {k:'resilience', label:'Resilience', color:getCSS('--cyan')},
+    {k:'spread', label:'Spread', color:getCSS('--warn')},
+    {k:'suppression', label:'Suppression', color:getCSS('--bad')},
+  ];
+  rctx.save(); rctx.translate(cx,cy);
+  rctx.strokeStyle = '#223047';
+  for(let ring=1; ring<=5; ring++){
+    rctx.beginPath();
+    for(let i=0;i<axes.length;i++){
+      const ang = (Math.PI*2/axes.length)*i - Math.PI/2;
+      const x = Math.cos(ang)*R*ring/5; const y = Math.sin(ang)*R*ring/5;
+      if(i===0) rctx.moveTo(x,y); else rctx.lineTo(x,y);
+    }
+    rctx.closePath(); rctx.stroke();
+  }
+  rctx.font='12px system-ui'; rctx.fillStyle=getCSS('--muted'); rctx.textAlign='center';
+  axes.forEach((ax,i)=>{ const ang=(Math.PI*2/axes.length)*i - Math.PI/2; rctx.beginPath(); rctx.moveTo(0,0); rctx.lineTo(Math.cos(ang)*R, Math.sin(ang)*R); rctx.stroke(); rctx.fillText(ax.label, Math.cos(ang)*(R+18), Math.sin(ang)*(R+18)); });
+
+  function poly(o, aFill, stroke, fill){
+    rctx.beginPath(); axes.forEach((ax,i)=>{ const v=o[ax.k]/100; const ang=(Math.PI*2/axes.length)*i - Math.PI/2; const x=Math.cos(ang)*R*v; const y=Math.sin(ang)*R*v; if(i===0) rctx.moveTo(x,y); else rctx.lineTo(x,y); }); rctx.closePath(); rctx.globalAlpha=aFill; rctx.fillStyle=fill; rctx.fill(); rctx.globalAlpha=1; rctx.strokeStyle=stroke; rctx.lineWidth=1.2; rctx.stroke(); }
+  if(pin){ poly(pin, 0.12, '#6aa2ff', '#2a60ff'); }
+  poly(a, 0.18, '#7ee787', '#22c55e');
+
+  const adv = avg(a.sustainability,a.ethics,a.resilience); const dom = avg(a.tech,a.spread,a.suppression);
+  rctx.globalAlpha=0.9; rctx.fillStyle='#22c55e'; rctx.fillRect(-6, -adv/100*R, 5, adv/100*R); rctx.fillStyle='#f59e0b'; rctx.fillRect(1, -dom/100*R, 5, dom/100*R); rctx.globalAlpha=1;
+
+  if(showSuppression){ rctx.globalAlpha = 0.10 + a.suppression/100*0.25; rctx.fillStyle='#000'; rctx.beginPath(); rctx.arc(0,0,R,0,Math.PI*2); rctx.fill(); rctx.globalAlpha=1; }
+  rctx.restore();
+}
+
+// --- Bars ---
+function drawBars(a, pin){
+  const W = bars.width, H = bars.height; bctx.clearRect(0,0,W,H);
+  const advA = avg(a.sustainability,a.ethics,a.resilience); const domA = avg(a.tech,a.spread,a.suppression);
+  const advP = pin? avg(pin.sustainability,pin.ethics,pin.resilience): null; const domP = pin? avg(pin.tech,pin.spread,pin.suppression): null;
+  const labels = ['Advancement','Dominance']; const valuesA = [advA, domA]; const valuesP = pin? [advP, domP] : null;
+  bctx.strokeStyle='#223047'; bctx.beginPath(); bctx.moveTo(40,H-28); bctx.lineTo(W-10,H-28); bctx.stroke(); bctx.fillStyle=getCSS('--muted'); bctx.font='12px system-ui';
+  const bw = 60, gap = 120; let x = 80;
+  for(let i=0;i<labels.length;i++){
+    const hA = (H-60)*valuesA[i]/100; bctx.fillStyle = i===0? '#22c55e' : '#f59e0b'; bctx.fillRect(x, H-28-hA, bw, hA);
+    if(valuesP){ const hP = (H-60)*valuesP[i]/100; bctx.globalAlpha=.5; bctx.fillStyle = i===0? '#7ee787' : '#fbbf24'; bctx.fillRect(x+bw+10, H-28-hP, bw, hP); bctx.globalAlpha=1; }
+    bctx.fillStyle=getCSS('--muted'); bctx.textAlign='center'; bctx.fillText(labels[i], x + (valuesP? bw*1.5+10 : bw/2), H-8);
+    x += gap + (valuesP? bw*1.5+10 : bw);
+  }
+}
+
+// --- Readout ---
+function writeReadout(a, pin, showSuppression){
+  const adv = avg(a.sustainability,a.ethics,a.resilience); const dom = avg(a.tech,a.spread,a.suppression); const delta = (adv-dom).toFixed(1);
+  const w = triadWeightsFor(a); const pct = (x)=>Math.round(x*100);
+  const stance = adv>=dom ? 'advances wellbeing beyond its footprint' : 'projects dominance beyond its advancement';
+  readout.innerHTML = `
+    <div style="font-weight:700; font-size:16px; margin-bottom:6px;">${a.id}</div>
+    <div style="color:var(--muted); margin-bottom:10px;">${a.note}</div>
+    <div>Advancement Index: <b>${adv}</b> • Dominance Index: <b>${dom}</b> • Δ (Adv−Dom): <b>${delta}</b></div>
+    <div>Triad weights — T: <b>${pct(w.t)}%</b> • P: <b>${pct(w.p)}%</b> • I: <b>${pct(w.i)}%</b>.</div>
+    <ul>
+      <li>Technology <b>${a.tech}</b>, Spread <b>${a.spread}</b>, Suppression <b>${a.suppression}</b>${showSuppression? ' (overlay active)':''}.</li>
+      <li>Sustainability <b>${a.sustainability}</b>, Ethical Depth <b>${a.ethics}</b>, Resilience <b>${a.resilience}</b>.</li>
+      ${pin? `<li>Pinned comparison: <b>${pin.id}</b> (Adv ${avg(pin.sustainability,pin.ethics,pin.resilience)}, Dom ${avg(pin.tech,pin.spread,pin.suppression)}).</li>`:''}
+    </ul>`;
+}
+
+// --- Utils ---
+function avg(...xs){ return +(xs.reduce((a,b)=>a+b,0)/xs.length).toFixed(1); }
+function getCSS(v){ return getComputedStyle(document.documentElement).getPropertyValue(v); }
+// --- Mnality embed logic ---
+(function(){
+  const symbol = document.getElementById('mn-symbol');
+  const countLabel = document.getElementById('mn-count');
+  const range = document.getElementById('mn-range');
+  const number = document.getElementById('mn-number');
+  const copy = document.getElementById('mn-copy');
+  const flash = document.getElementById('mn-flash');
+  const couple = document.getElementById('mn-couple');
+  const infl = document.getElementById('mn-influence');
+  const inflVal = document.getElementById('mn-influence-val');
+  let strandCount = 3;
+
+  function sync(val){
+    const v = Math.min(Math.max(2, parseInt(val||3)), 256);
+    range.value = v; number.value = v; updateStrands(v);
+  }
+  function updateStrands(count){ strandCount = parseInt(count); countLabel.textContent = strandCount; updateYear(); renderStrands(); notifyChange(); }
+  function updateYear(){ const year = 2025 + strandCount; copy.innerHTML = `&copy; Hrishi Mukherjee Horizons ${year}`; flash.textContent = year; }
+  function doFlash(){ flash.style.opacity=1; flash.style.transition='opacity .5s ease-out'; setTimeout(()=> flash.style.opacity=0, 500); }
+
+  function renderStrands(){
+    symbol.querySelectorAll('.mn-output').forEach(el=>el.remove());
+    const originX = symbol.clientWidth/2; const originY = symbol.clientHeight - 150;
+    for(let i=0;i<strandCount;i++){
+      const div = document.createElement('div'); div.className='mn-output';
+      const angle = (Math.PI/2)*(i/Math.max(1,(strandCount-1))) - Math.PI/4; // [-45°, +45°]
+      const dx = 100*Math.sin(angle); const dy = 100*Math.cos(angle);
+      div.style.top = `${originY}px`; div.style.left = `${originX + dx}px`; div.style.transform = `rotate(${angle*180/Math.PI}deg)`;
+      div.dataset.angle = angle; // store
+      div.addEventListener('click', (e)=>{ e.stopPropagation(); div.classList.toggle('mn-lit'); doFlash(); notifyChange(); });
+      symbol.appendChild(div);
+    }
+  }
+
+  function getBias(){
+    const strands = symbol.querySelectorAll('.mn-output');
+    let t=0,p=0,i=0, n=0;
+    strands.forEach(div=>{
+      if(!div.classList.contains('mn-lit')) return; n++;
+      const a = parseFloat(div.dataset.angle||'0');
+      const max = Math.PI/4;
+      const tW = Math.max(0, 1 - Math.abs(a)/max); // centered -> T
+      const pW = Math.max(0, -a/max); // left -> P
+      const iW = Math.max(0,  a/max); // right -> I
+      t += tW; p += pW; i += iW;
+    });
+    const s = (t+p+i)||1; return {t:t/s, p:p/s, i:i/s, lit:n, total: strandCount};
+  }
+
+  function notifyChange(){ if(window.mnality && typeof window.mnality.onChange==='function'){ window.mnality.onChange(); } }
+
+  symbol.addEventListener('click', ()=> { symbol.classList.toggle('mn-lit'); notifyChange(); });
+  document.getElementById('mn-light').addEventListener('click', ()=>{
+    const strands = symbol.querySelectorAll('.mn-output'); if(!strands.length) return;
+    const idx = Math.floor(Math.random()*strands.length); strands[idx].classList.add('mn-lit'); doFlash(); notifyChange();
+  });
+  range.addEventListener('input', (e)=> sync(e.target.value));
+  number.addEventListener('input', (e)=> sync(e.target.value));
+  infl.addEventListener('input', ()=>{ inflVal.textContent = (+infl.value).toFixed(2); notifyChange(); });
+
+  renderStrands();
+  // expose API
+  window.mnality = {
+    getBias, isCoupled: ()=> couple.checked, influence: ()=> +infl.value, onChange:null
+  };
+})();
+// re-render on mnality updates
+if(window.mnality){ window.mnality.onChange = ()=> renderAll(); }
+</script>
+</body>
+</html>
